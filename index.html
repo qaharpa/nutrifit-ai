@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b17"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
+<title>NutriFit AI</title>
+<style>
+:root{--bg:#f4f6f2;--ink:#14221b;--muted:#78837b;--green:#1f6b4b;--lime:#d9f36a;--card:#fff;--line:#e6ebe5;--orange:#ffb36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{background:#101b17;color:white;padding:calc(env(safe-area-inset-top) + 18px) 20px 22px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.2px}.brand span{color:var(--lime)}.pill{font-size:11px;border:1px solid #496154;border-radius:20px;padding:6px 10px;color:#c8d8cd}
+h1{font-size:28px;line-height:1.12;margin:22px 0 8px}header p{margin:0;color:#b9c8bf;font-size:13px}
+main{padding:18px 16px;max-width:620px;margin:auto}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.sectionhead h2{font-size:17px;margin:0}.sub{color:var(--muted);font-size:12px}
+.card{background:var(--card);border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 5px 20px #20352a0a}.calrow{display:flex;align-items:center;justify-content:space-between}.calnum{font-size:32px;font-weight:800;letter-spacing:-1px}.calnum small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.progress{height:9px;background:#edf1eb;border-radius:20px;overflow:hidden;margin:13px 0 7px}.progress i{display:block;height:100%;background:var(--green);border-radius:20px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.macro{background:#f5f7f3;border-radius:14px;padding:12px}.macro b{display:block;font-size:18px}.macro span{font-size:11px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{border:0;border-radius:16px;padding:15px;text-align:left;font-weight:700;background:var(--lime);color:#17251c;font-size:14px}.action.secondary{background:#e6eee8}.action small{display:block;font-weight:500;margin-top:5px;color:#5e6c62}
+.meal{display:flex;gap:12px;align-items:center}.mealicon{width:46px;height:46px;border-radius:14px;background:#f0f4eb;display:grid;place-items:center;font-size:23px}.mealinfo{flex:1}.mealinfo b{display:block}.mealinfo small{color:var(--muted)}.mealcal{font-weight:750}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(env(safe-area-inset-bottom) + 8px);z-index:5}nav button{border:0;background:none;color:#89938c;font-size:11px;padding:5px 12px}nav button.active{color:var(--green);font-weight:800}nav b{display:block;font-size:19px;margin-bottom:2px}
+.view{display:none}.view.active{display:block}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#59665d}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;background:white;color:var(--ink)}
+.primary{width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;padding:15px;font-weight:750;font-size:15px;margin-top:8px}.outline{background:white;border:1px solid var(--line);color:var(--ink)}
+.photo{border:2px dashed #cbd7cd;border-radius:18px;padding:22px;text-align:center;background:#f8faf6}.photo input{max-width:100%;margin-top:12px}.preview{max-width:100%;max-height:210px;border-radius:14px;margin-top:12px;display:none}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}.empty{text-align:center;padding:24px;color:var(--muted)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f5f7f3;border-radius:15px;padding:14px}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+h3{margin:0 0 10px;font-size:15px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17251c;color:white;padding:11px 16px;border-radius:22px;font-size:12px;display:none;z-index:10}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">NutriFit <span>AI</span></div><div class="pill">YOUR DAILY COACH</div></div><h1 id="greeting">Build strength.<br>Feel your best.</h1><p id="dateLine">Your nutrition, made clearer.</p></header>
+<main>
+<section id="home" class="view active">
+ <div class="sectionhead"><h2>Today at a glance</h2><span class="sub" id="dayLabel">TODAY</span></div>
+ <div class="card"><div class="calrow"><div><div class="sub">Calories logged</div><div class="calnum"><span id="calories">0</span> <small>/ <span id="target">2,000</span> kcal</small></div></div><div style="font-size:34px">🎯</div></div><div class="progress"><i id="calbar" style="width:0%"></i></div><div class="sub"><span id="remaining">2,000</span> kcal remaining (guide only)</div>
+ <div class="macros"><div class="macro"><b id="protein">0g</b><span>PROTEIN</span></div><div class="macro"><b id="carbs">0g</b><span>CARBS</span></div><div class="macro"><b id="fat">0g</b><span>FAT</span></div></div></div>
+ <div class="sectionhead"><h2>Quick add</h2></div><div class="actions"><button class="action" onclick="show('add')">📸 Scan a meal<small>Photo or camera</small></button><button class="action secondary" onclick="show('add')">＋ Add food<small>Enter meal details</small></button></div>
+ <div class="sectionhead"><h2>Today's meals</h2><span class="sub" id="mealCount">0 MEALS</span></div><div id="mealList" class="card"><div class="empty">No meals logged yet.<br>Add your first meal to get started.</div></div>
+</section>
+<section id="add" class="view">
+ <div class="sectionhead"><h2>Add a meal</h2><span class="sub">MEAL JOURNAL</span></div>
+ <div class="card"><div class="photo">📷<h3 style="margin-top:8px">Take a meal photo</h3><div class="sub">Choose Camera to photograph your food, or select an existing photo.</div><input id="photoInput" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"></div>
+ <div class="field"><label>What did you eat?</label><input id="food" placeholder="e.g. grilled chicken, rice and broccoli"></div>
+ <div class="field"><label>Meal</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+ <div class="field"><label>Estimated calories (kcal)</label><input id="mealCal" type="number" inputmode="numeric" placeholder="e.g. 550"></div>
+ <div class="statgrid"><div class="field"><label>Protein (g)</label><input id="mealProtein" type="number" inputmode="decimal" placeholder="35"></div><div class="field"><label>Carbs (g)</label><input id="mealCarbs" type="number" inputmode="decimal" placeholder="50"></div><div class="field"><label>Fat (g)</label><input id="mealFat" type="number" inputmode="decimal" placeholder="18"></div><div class="field"><label>Fibre (g)</label><input id="mealFibre" type="number" inputmode="decimal" placeholder="8"></div></div>
+ <button class="primary" onclick="saveMeal()">Save meal</button><p class="note">Photo analysis is not connected in this starter version. Enter the food and nutrition values from a label or estimate; we'll add AI-powered photo analysis when we connect a secure backend. Nutrition values are estimates, not medical advice.</p></div>
+</section>
+<section id="progress" class="view">
+ <div class="sectionhead"><h2>Your progress</h2></div><div class="card"><h3>Body measurements</h3><div class="field"><label>Weight (kg)</label><input id="weight" type="number" step=".1" inputmode="decimal" placeholder="e.g. 78.5"></div><div class="field"><label>Waist (cm) — optional</label><input id="waist" type="number" step=".1" inputmode="decimal" placeholder="e.g. 86"></div><button class="primary" onclick="saveProgress()">Save today's check-in</button></div>
+ <div class="card"><h3>Latest check-in</h3><div class="statgrid"><div class="stat"><b id="lastWeight">—</b><span>WEIGHT · KG</span></div><div class="stat"><b id="lastWaist">—</b><span>WAIST · CM</span></div></div><p class="note" id="checkinDate">Measurements are for tracking trends, not judging individual days.</p></div>
+</section>
+<section id="profile" class="view">
+ <div class="sectionhead"><h2>Your profile</h2></div><div class="card">
+ <div class="field"><label>Your name</label><input id="name" placeholder="Name"></div><div class="field"><label>Age</label><input id="age" type="number" inputmode="numeric" placeholder="Age"></div><div class="field"><label>Height (cm)</label><input id="height" type="number" inputmode="decimal" placeholder="Height"></div><div class="field"><label>Current weight (kg)</label><input id="profileWeight" type="number" step=".1" inputmode="decimal" placeholder="Weight"></div><div class="field"><label>Main goal</label><select id="goal"><option>Build muscle and reduce overall body fat</option><option>Build muscle</option><option>Improve general fitness</option><option>Maintain weight and build healthy habits</option></select></div><div class="field"><label>Daily calorie target (optional)</label><input id="profileTarget" type="number" inputmode="numeric" placeholder="2000"></div><button class="primary" onclick="saveProfile()">Save profile</button><p class="note">Your information is saved in this browser on this device. It is not synced or backed up.</p></div>
+ <button class="primary outline" onclick="if(confirm('Clear all NutriFit AI data stored on this device?')){localStorage.removeItem('nutrifit');location.reload()}">Clear my local data</button>
+</section>
+</main>
+<nav><button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Today</button><button data-view="add" onclick="show('add')"><b>＋</b>Add meal</button><button data-view="progress" onclick="show('progress')"><b>↗</b>Progress</button><button data-view="profile" onclick="show('profile')"><b>◉</b>Profile</button></nav><div id="toast" class="toast"></div>
+<script>
+const $=id=>document.getElementById(id);let data=JSON.parse(localStorage.getItem('nutrifit')||'{"meals":[],"checkins":[],"profile":{}}');
+function persist(){localStorage.setItem('nutrifit',JSON.stringify(data));render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='profile')loadProfile();if(v==='progress')renderProgress();window.scrollTo(0,0)}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function render(){let ms=data.meals.filter(m=>m.date===today()),sum=k=>ms.reduce((a,m)=>a+(+m[k]||0),0),target=+(data.profile.target||2000);$('calories').textContent=sum('cal');$('target').textContent=target.toLocaleString();$('remaining').textContent=Math.max(0,target-sum('cal')).toLocaleString();$('calbar').style.width=Math.min(100,sum('cal')/target*100)+'%';$('protein').textContent=sum('protein')+'g';$('carbs').textContent=sum('carbs')+'g';$('fat').textContent=sum('fat')+'g';$('mealCount').textContent=ms.length+' MEALS';$('mealList').innerHTML=ms.length?ms.map(m=>`<div class="meal" style="margin:5px 0 15px"><div class="mealicon">🥗</div><div class="mealinfo"><b>${esc(m.food)}</b><small>${esc(m.type)} · P ${m.protein||0}g · C ${m.carbs||0}g · F ${m.fat||0}g</small></div><div class="mealcal">${m.cal||0}<small> kcal</small></div></div>`).join(''):'<div class="empty">No meals logged yet.<br>Add your first meal to get started.</div>';let n=data.profile.name;$('greeting').innerHTML=n?`Let's make today<br>count, ${esc(n)}.`:'Build strength.<br>Feel your best.'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveMeal(){let food=$('food').value.trim(),cal=+$('mealCal').value;if(!food||!cal){toast('Add a food description and calories first');return}data.meals.push({food,type:$('mealType').value,cal,protein:+$('mealProtein').value||0,carbs:+$('mealCarbs').value||0,fat:+$('mealFat').value||0,fibre:+$('mealFibre').value||0,date:today()});['food','mealCal','mealProtein','mealCarbs','mealFat','mealFibre'].forEach(id=>$(id).value='');$('preview').style.display='none';$('photoInput').value='';persist();show('home');toast('Meal saved')}
+function saveProgress(){let w=+$('weight').value,wa=+$('waist').value;if(!w&&!wa){toast('Enter a weight or waist measurement');return}data.checkins.push({date:today(),weight:w||null,waist:wa||null});persist();renderProgress();toast('Check-in saved')}
+function renderProgress(){let c=data.checkins.at(-1);$('lastWeight').textContent=c?.weight??'—';$('lastWaist').textContent=c?.waist??'—';$('checkinDate').textContent=c?'Last check-in: '+c.date:'Measurements help you follow trends over time.'}
+function loadProfile(){let p=data.profile;[['name','name'],['age','age'],['height','height'],['profileWeight','weight'],['goal','goal'],['profileTarget','target']].forEach(([id,k])=>$(id).value=p[k]||'')}
+function saveProfile(){let p={};[['name','name'],['age','age'],['height','height'],['profileWeight','weight'],['goal','goal'],['profileTarget','target']].forEach(([id,k])=>p[k]=$(id).value);data.profile=p;persist();show('home');toast('Profile saved')}
+$('photoInput').addEventListener('change',e=>{let f=e.target.files[0];if(f){let u=URL.createObjectURL(f);$('preview').src=u;$('preview').style.display='block';toast('Photo selected — enter meal details below')}});
+$('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});render();renderProgress();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
